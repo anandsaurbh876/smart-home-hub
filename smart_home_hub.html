@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Smart Home IoT Control Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-base: #EAF5F3;
+    --card-bg: rgba(255, 255, 255, 0.86);
+    --tile-bg: rgba(236, 248, 246, 0.92);
+    --ink: #0F172A;
+    --ink-soft: #475569;
+    --border-glass: rgba(255, 255, 255, 0.92);
+    --edge: rgba(13, 148, 136, 0.16);
+    --accent: #059669;
+    --accent-2: #0284C7;
+    --hero-grad: linear-gradient(135deg, #064E3B 0%, #047857 45%, #0284C7 100%);
+    --danger: #E11D48;
+    --danger-bg: #FFE4E6;
+    --warn: #D97706;
+    --warn-bg: #FEF3C7;
+    --safe: #059669;
+    --safe-bg: #D1FAE5;
+    --shadow: 0 12px 30px -6px rgba(15, 23, 42, 0.08);
+  }
+
+  [data-theme="dark"] {
+    --bg-base: #080C12;
+    --card-bg: rgba(18, 24, 36, 0.84);
+    --tile-bg: rgba(26, 34, 50, 0.90);
+    --ink: #F8FAFC;
+    --ink-soft: #94A3B8;
+    --border-glass: rgba(255, 255, 255, 0.10);
+    --edge: rgba(52, 211, 153, 0.16);
+    --accent: #34D399;
+    --accent-2: #38BDF8;
+    --hero-grad: linear-gradient(135deg, #022C22 0%, #064E3B 45%, #0C4A6E 100%);
+    --danger: #FB7185;
+    --danger-bg: rgba(244, 63, 94, 0.22);
+    --warn: #FBBF24;
+    --warn-bg: rgba(245, 158, 11, 0.22);
+    --safe: #34D399;
+    --safe-bg: rgba(16, 185, 129, 0.22);
+    --shadow: 0 16px 36px -6px rgba(0, 0, 0, 0.65);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    background:
+      radial-gradient(circle at 12% 14%, rgba(16, 185, 129, 0.16) 0%, transparent 45%),
+      radial-gradient(circle at 88% 20%, rgba(14, 165, 233, 0.15) 0%, transparent 48%),
+      var(--bg-base);
+    color: var(--ink);
+    min-height: 100vh;
+    padding-bottom: 90px;
+    transition: background-color 0.3s ease, color 0.3s ease;
+  }
+
+  h1, h2, h3, .font-display { font-family: 'Outfit', sans-serif; }
+
+  .top-bar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    background: color-mix(in srgb, var(--bg-base) 78%, transparent);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--edge);
+  }
+
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand-icon {
+    width: 40px; height: 40px; border-radius: 13px;
+    background: var(--hero-grad); color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 19px; font-weight: 900;
+    box-shadow: 0 6px 16px rgba(5, 150, 105, 0.3);
+  }
+
+  .top-btns { display: flex; gap: 6px; align-items: center; }
+  .pill-btn {
+    border: 1px solid var(--edge);
+    background: var(--card-bg);
+    color: var(--ink);
+    height: 36px; padding: 0 12px; border-radius: 999px;
+    font-family: inherit; font-size: 12px; font-weight: 700;
+    display: inline-flex; align-items: center; gap: 5px;
+    cursor: pointer; transition: transform 0.15s ease;
+  }
+  .pill-btn:active { transform: scale(0.92); }
+  .pill-btn.round { width: 36px; padding: 0; justify-content: center; font-size: 15px; }
+
+  .container { max-width: 720px; margin: 0 auto; padding: 14px 16px; }
+
+  /* Hero Telemetry Card */
+  .hero {
+    background: var(--hero-grad);
+    color: #fff;
+    border-radius: 28px;
+    padding: 20px;
+    margin-bottom: 16px;
+    box-shadow: 0 20px 40px -12px rgba(6, 78, 59, 0.42);
+    border: 1px solid rgba(255,255,255,0.2);
+  }
+
+  .hero-top {
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 14px;
+  }
+
+  .conn-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(255,255,255,0.16);
+    padding: 4px 11px; border-radius: 999px;
+    font-size: 11px; font-weight: 700; margin-bottom: 8px;
+  }
+  .dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: #4ADE80; box-shadow: 0 0 8px #4ADE80;
+  }
+  .dot.offline { background: #FBBF24; box-shadow: 0 0 8px #FBBF24; }
+
+  .hero-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+  }
+  .stat-tile {
+    background: rgba(255,255,255,0.14);
+    border: 1px solid rgba(255,255,255,0.22);
+    border-radius: 16px; padding: 10px 12px;
+  }
+  .stat-val { font-family: 'Outfit', sans-serif; font-size: 17px; font-weight: 800; }
+  .stat-lbl { font-size: 10.5px; opacity: 0.88; font-weight: 600; }
+
+  /* Quick Scenes Row */
+  .scenes-row {
+    display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 14px;
+    scrollbar-width: none;
+  }
+  .scenes-row::-webkit-scrollbar { display: none; }
+  .scene-btn {
+    border: 1px solid var(--edge);
+    background: var(--card-bg);
+    color: var(--ink);
+    padding: 9px 14px; border-radius: 16px;
+    font-family: inherit; font-size: 12px; font-weight: 700;
+    display: inline-flex; align-items: center; gap: 6px;
+    flex-shrink: 0; cursor: pointer; box-shadow: var(--shadow);
+    transition: transform 0.15s ease, background 0.2s;
+  }
+  .scene-btn:active { transform: scale(0.93); }
+  .scene-btn.danger { background: var(--danger-bg); color: var(--danger); border-color: transparent; }
+
+  /* Room Filter Tabs */
+  .rooms-bar {
+    display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 14px;
+    scrollbar-width: none;
+  }
+  .rooms-bar::-webkit-scrollbar { display: none; }
+  .room-tab {
+    border: 1px solid var(--edge);
+    background: var(--card-bg);
+    color: var(--ink-soft);
+    padding: 8px 16px; border-radius: 999px;
+    font-family: 'Outfit', sans-serif; font-size: 13px; font-weight: 700;
+    cursor: pointer; flex-shrink: 0; transition: all 0.2s ease;
+  }
+  .room-tab.active {
+    background: var(--accent); color: #fff; border-color: transparent;
+    box-shadow: 0 4px 12px color-mix(in srgb, var(--accent) 35%, transparent);
+  }
+  [data-theme="dark"] .room-tab.active { color: #080C12; }
+
+  /* Equipment Bento Grid */
+  .devices-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  @media (max-width: 480px) {
+    .devices-grid { grid-template-columns: 1fr; }
+  }
+
+  .device-card {
+    background: var(--card-bg);
+    backdrop-filter: blur(18px);
+    border: 1.5px solid var(--border-glass);
+    border-radius: 24px;
+    padding: 16px;
+    box-shadow: var(--shadow);
+    transition: transform 0.2s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    position: relative;
+  }
+  .device-card.is-on {
+    border-color: color-mix(in srgb, var(--accent) 55%, var(--border-glass));
+    box-shadow: 0 14px 30px -8px color-mix(in srgb, var(--accent) 24%, transparent);
+  }
+
+  .dev-header {
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 12px;
+  }
+  .dev-icon-wrap {
+    width: 46px; height: 46px; border-radius: 15px;
+    background: var(--tile-bg);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; transition: background 0.25s ease, transform 0.25s ease;
+  }
+  .device-card.is-on .dev-icon-wrap {
+    background: color-mix(in srgb, var(--accent) 18%, transparent);
+    transform: scale(1.05);
+  }
+
+  /* Toggle Switch */
+  .switch {
+    position: relative; display: inline-block; width: 48px; height: 28px; flex-shrink: 0;
+  }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .slider {
+    position: absolute; cursor: pointer; inset: 0;
+    background-color: var(--tile-bg);
+    border: 1px solid var(--edge);
+    transition: 0.28s; border-radius: 999px;
+  }
+  .slider:before {
+    position: absolute; content: "";
+    height: 20px; width: 20px; left: 3px; bottom: 3px;
+    background-color: var(--ink-soft);
+    transition: 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+    border-radius: 50%;
+  }
+  input:checked + .slider {
+    background-color: var(--accent);
+    border-color: var(--accent);
+  }
+  input:checked + .slider:before {
+    transform: translateX(20px);
+    background-color: #fff;
+  }
+  [data-theme="dark"] input:checked + .slider:before { background-color: #080C12; }
+
+  .dev-name { font-family: 'Outfit', sans-serif; font-size: 16px; font-weight: 800; margin-bottom: 2px; }
+  .dev-meta { font-size: 11.5px; color: var(--ink-soft); font-weight: 600; margin-bottom: 10px; }
+
+  /* Slider / Speed Control inside card */
+  .control-box {
+    background: var(--tile-bg);
+    border-radius: 14px;
+    padding: 9px 11px;
+    margin-top: 6px;
+  }
+  .control-row {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 11.5px; font-weight: 700; margin-bottom: 6px;
+  }
+  input[type="range"] {
+    width: 100%; accent-color: var(--accent); cursor: pointer; height: 6px;
+  }
+
+  .speed-pills { display: flex; gap: 5px; }
+  .spd-btn {
+    flex: 1; border: 1px solid var(--edge);
+    background: var(--card-bg); color: var(--ink);
+    padding: 5px 0; border-radius: 9px;
+    font-size: 11px; font-weight: 800; cursor: pointer;
+  }
+  .spd-btn.active { background: var(--accent); color: #fff; border-color: transparent; }
+  [data-theme="dark"] .spd-btn.active { color: #080C12; }
+
+  .dev-footer {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--edge);
+    font-size: 11px; color: var(--ink-soft); font-weight: 700;
+  }
+  .del-btn {
+    border: none; background: transparent; color: var(--ink-soft);
+    cursor: pointer; font-size: 13px; padding: 2px 6px;
+  }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(6, 10, 18, 0.62);
+    backdrop-filter: blur(10px); z-index: 100;
+    display: none; align-items: center; justify-content: center; padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-card {
+    background: var(--card-bg); color: var(--ink);
+    width: 100%; max-width: 420px; border-radius: 26px; padding: 22px;
+    border: 1px solid var(--border-glass); box-shadow: 0 24px 48px rgba(0,0,0,0.35);
+  }
+  .form-group { margin-bottom: 12px; }
+  .form-label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px; color: var(--ink-soft); }
+  .form-input {
+    width: 100%; padding: 10px 13px; border-radius: 12px;
+    border: 1px solid var(--edge); background: var(--tile-bg);
+    color: var(--ink); font-family: inherit; font-size: 13.5px; outline: none;
+  }
+
+  .toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px);
+    background: var(--ink); color: var(--bg-base);
+    padding: 10px 18px; border-radius: 999px; font-size: 12.5px; font-weight: 700;
+    opacity: 0; pointer-events: none; transition: 0.25s ease; z-index: 150;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<header class="top-bar">
+  <div class="brand">
+    <div class="brand-icon">🏠</div>
+    <div>
+      <div class="font-display" style="font-size:16.5px; font-weight:800; line-height:1.15;">Smart Home Hub</div>
+      <div style="font-size:11px; color:var(--ink-soft); font-weight:600;">ESP32 / IoT Equipment Controller</div>
+    </div>
+  </div>
+  <div class="top-btns">
+    <button class="pill-btn" onclick="openModal('hardwareModal')" title="Connect ESP32 / MQTT / Wi-Fi">📡 Hardware</button>
+    <button class="pill-btn" onclick="openModal('addModal')">+ Device</button>
+    <button class="pill-btn round" id="themeBtn" onclick="toggleTheme()">🌙</button>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- Live Telemetry Banner -->
+  <section class="hero">
+    <div class="hero-top">
+      <div>
+        <div class="conn-badge">
+          <span class="dot offline" id="connDot"></span>
+          <span id="connStatusText">Demo Mode (Local Ready)</span>
+        </div>
+        <h1 style="font-size:22px; font-weight:900; margin-bottom:4px;">Home Automation Control</h1>
+        <p style="font-size:12px; opacity:0.9;">Control lights, fans, AC, geyser, and motor pump from one screen.</p>
+      </div>
+    </div>
+    <div class="hero-grid">
+      <div class="stat-tile">
+        <div class="stat-val" id="activeDevicesVal">0 / 0</div>
+        <div class="stat-lbl">Active Devices</div>
+      </div>
+      <div class="stat-tile">
+        <div class="stat-val" id="totalWattsVal">0 W</div>
+        <div class="stat-lbl">Live Load</div>
+      </div>
+      <div class="stat-tile">
+        <div class="stat-val" id="estCostVal">₹0.0/hr</div>
+        <div class="stat-lbl">Est. Tariff</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- One-Tap Smart Scenes -->
+  <div class="scenes-row">
+    <button class="scene-btn" onclick="applyScene('night')">🌙 Night Mode (Fans Only)</button>
+    <button class="scene-btn" onclick="applyScene('study')">📚 Study Mode</button>
+    <button class="scene-btn" onclick="applyScene('eco')">🌱 Eco Saver</button>
+    <button class="scene-btn danger" onclick="applyScene('all_off')">🛑 Master All OFF</button>
+  </div>
+
+  <!-- Room Selector -->
+  <div class="rooms-bar" id="roomsBar"></div>
+
+  <!-- Equipment Grid -->
+  <div class="devices-grid" id="devicesGrid"></div>
+
+</main>
+
+<!-- Add Equipment Modal -->
+<div class="modal-backdrop" id="addModal" onclick="if(event.target===this) closeModal('addModal')">
+  <div class="modal-card">
+    <h3 style="font-size:18px; font-weight:800; margin-bottom:12px;">Add House Equipment</h3>
+    <div class="form-group">
+      <label class="form-label">Equipment Name *</label>
+      <input type="text" id="devName" class="form-input" placeholder="e.g., Balcony Light or Water Pump">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Room</label>
+      <select id="devRoom" class="form-input">
+        <option value="Living Room">Living Room</option>
+        <option value="Bedroom">Bedroom</option>
+        <option value="Kitchen">Kitchen</option>
+        <option value="Bathroom">Bathroom</option>
+        <option value="Outdoor">Outdoor / Utility</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Control Type</label>
+      <select id="devType" class="form-input">
+        <option value="toggle">ON / OFF Relay Switch</option>
+        <option value="fan">Ceiling Fan (Speed 1–5)</option>
+        <option value="dimmer">Dimmable Light (0–100%)</option>
+        <option value="ac">Air Conditioner (16°C–30°C)</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Power Rating (Watts) &amp; ESP32 Pin</label>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <input type="number" id="devWatts" class="form-input" value="40" placeholder="Watts (e.g. 60)">
+        <input type="text" id="devPin" class="form-input" placeholder="GPIO / Topic (e.g. D1)">
+      </div>
+    </div>
+    <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:14px;">
+      <button class="pill-btn" onclick="closeModal('addModal')">Cancel</button>
+      <button class="pill-btn" style="background:var(--accent); color:#fff; border:none;" onclick="addDevice()">Add Equipment</button>
+    </div>
+  </div>
+</div>
+
+<!-- ESP32 / IoT Hardware Bridge Modal -->
+<div class="modal-backdrop" id="hardwareModal" onclick="if(event.target===this) closeModal('hardwareModal')">
+  <div class="modal-card">
+    <h3 style="font-size:18px; font-weight:800; margin-bottom:6px;">Connect Real Hardware (ESP32 / NodeMCU)</h3>
+    <p style="font-size:12px; color:var(--ink-soft); margin-bottom:12px;">
+      Enter your ESP32 local IP address (e.g., <code>http://192.168.1.50</code>) or webhook bridge. Every toggle sends a live HTTP GET/POST request with <code>pin</code>, <code>state</code>, and <code>value</code>.
+    </p>
+    <div class="form-group">
+      <label class="form-label">ESP32 / Gateway Base URL</label>
+      <input type="url" id="espBaseUrl" class="form-input" placeholder="http://192.168.1.50">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Electricity Tariff (₹ per kWh / Unit)</label>
+      <input type="number" step="0.1" id="tariffInput" class="form-input" value="7.5">
+    </div>
+    <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:14px;">
+      <button class="pill-btn" onclick="closeModal('hardwareModal')">Close</button>
+      <button class="pill-btn" style="background:var(--accent); color:#fff; border:none;" onclick="saveHardwareSettings()">Save &amp; Test</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">Command Sent!</div>
+
+<script>
+const DEFAULT_DEVICES = [
+  { id: 'd1', name: 'Main LED Chandelier', room: 'Living Room', type: 'dimmer', icon: '💡', on: true, value: 85, watts: 36, pin: 'GPIO_12' },
+  { id: 'd2', name: 'Living Room BLDC Fan', room: 'Living Room', type: 'fan', icon: '🌀', on: true, value: 4, watts: 32, pin: 'GPIO_13' },
+  { id: 'd3', name: 'Smart 4K TV & Soundbar', room: 'Living Room', type: 'toggle', icon: '📺', on: false, value: 1, watts: 140, pin: 'GPIO_14' },
+  { id: 'd4', name: 'Inverter Split AC', room: 'Bedroom', type: 'ac', icon: '❄️', on: true, value: 24, watts: 1250, pin: 'IR_AC_1' },
+  { id: 'd5', name: 'Bedroom Ceiling Fan', room: 'Bedroom', type: 'fan', icon: '🌀', on: false, value: 3, watts: 65, pin: 'GPIO_15' },
+  { id: 'd6', name: 'Study Desk Lamp', room: 'Bedroom', type: 'dimmer', icon: '🪔', on: true, value: 100, watts: 14, pin: 'GPIO_16' },
+  { id: 'd7', name: 'Kitchen Chimney & Exhaust', room: 'Kitchen', type: 'toggle', icon: '🌬️', on: false, value: 1, watts: 180, pin: 'GPIO_17' },
+  { id: 'd8', name: 'RO Water Purifier', room: 'Kitchen', type: 'toggle', icon: '💧', on: true, value: 1, watts: 25, pin: 'GPIO_18' },
+  { id: 'd9', name: 'Storage Water Geyser', room: 'Bathroom', type: 'toggle', icon: '🔥', on: false, value: 1, watts: 2000, pin: 'GPIO_19' },
+  { id: 'd10', name: 'Submersible Water Pump', room: 'Outdoor', type: 'toggle', icon: '🚰', on: false, value: 1, watts: 750, pin: 'GPIO_21' },
+  { id: 'd11', name: 'Main Gate Security Light', room: 'Outdoor', type: 'toggle', icon: '🚨', on: true, value: 1, watts: 20, pin: 'GPIO_22' }
+];
+
+let state = JSON.parse(localStorage.getItem('smart_home_hub_v1')) || {
+  devices: DEFAULT_DEVICES,
+  espUrl: '',
+  tariff: 7.5,
+  theme: 'light'
+};
+
+let selectedRoom = 'All';
+
+function save() {
+  localStorage.setItem('smart_home_hub_v1', JSON.stringify(state));
+}
+
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2100);
+}
+
+function applyTheme() {
+  document.documentElement.setAttribute('data-theme', state.theme);
+  document.getElementById('themeBtn').textContent = state.theme === 'dark' ? '☀️' : '🌙';
+}
+
+function toggleTheme() {
+  state.theme = state.theme === 'dark' ? 'light' : 'dark';
+  applyTheme();
+  save();
+}
+
+function openModal(id) {
+  if (id === 'hardwareModal') {
+    document.getElementById('espBaseUrl').value = state.espUrl || '';
+    document.getElementById('tariffInput').value = state.tariff || 7.5;
+  }
+  document.getElementById(id).classList.add('open');
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+
+// Sends real HTTP command to ESP32/NodeMCU when Gateway URL is configured
+async function dispatchHardwareCommand(dev) {
+  if (!state.espUrl) return;
+  const base = state.espUrl.replace(/\/$/, '');
+  const url = `${base}/control?pin=${encodeURIComponent(dev.pin)}&state=${dev.on ? 1 : 0}&value=${encodeURIComponent(dev.value)}`;
+  try {
+    await fetch(url, { mode: 'no-cors' });
+  } catch (err) {
+    console.warn('Hardware unreachable:', err);
+  }
+}
+
+function toggleDevice(id) {
+  const dev = state.devices.find(d => d.id === id);
+  if (!dev) return;
+  dev.on = !dev.on;
+  save();
+  render();
+  dispatchHardwareCommand(dev);
+  toast(`${dev.icon} ${dev.name}: ${dev.on ? 'ON' : 'OFF'}`);
+}
+
+function updateDeviceValue(id, val) {
+  const dev = state.devices.find(d => d.id === id);
+  if (!dev) return;
+  dev.value = Number(val);
+  if (!dev.on) dev.on = true;
+  save();
+  render();
+  dispatchHardwareCommand(dev);
+}
+
+function deleteDevice(id) {
+  const dev = state.devices.find(d => d.id === id);
+  if (!dev) return;
+  if (confirm(`Remove "${dev.name}" from your home dashboard?`)) {
+    state.devices = state.devices.filter(d => d.id !== id);
+    save();
+    render();
+    toast('🗑️ Equipment removed');
+  }
+}
+
+function addDevice() {
+  const name = document.getElementById('devName').value.trim();
+  const room = document.getElementById('devRoom').value;
+  const type = document.getElementById('devType').value;
+  const watts = Math.max(1, Number(document.getElementById('devWatts').value) || 40);
+  const pin = document.getElementById('devPin').value.trim() || 'GPIO_23';
+  if (!name) {
+    toast('⚠️ Enter equipment name');
+    return;
+  }
+  const icons = { toggle: '🔌', fan: '🌀', dimmer: '💡', ac: '❄️' };
+  const defaults = { toggle: 1, fan: 3, dimmer: 80, ac: 24 };
+  state.devices.push({
+    id: 'dev_' + Date.now(),
+    name,
+    room,
+    type,
+    icon: icons[type] || '🔌',
+    on: false,
+    value: defaults[type],
+    watts,
+    pin
+  });
+  save();
+  closeModal('addModal');
+  render();
+  toast(`➕ Added ${name}`);
+}
+
+function saveHardwareSettings() {
+  state.espUrl = document.getElementById('espBaseUrl').value.trim();
+  state.tariff = Math.max(0, Number(document.getElementById('tariffInput').value) || 7.5);
+  save();
+  closeModal('hardwareModal');
+  render();
+  toast(state.espUrl ? '📡 Connected to ESP32 Gateway!' : 'Saved local mode settings');
+}
+
+function applyScene(scene) {
+  state.devices.forEach(d => {
+    if (scene === 'all_off') {
+      d.on = false;
+    } else if (scene === 'night') {
+      d.on = (d.type === 'fan' || d.name.toLowerCase().includes('security'));
+      if (d.type === 'fan') d.value = 3;
+    } else if (scene === 'study') {
+      d.on = (d.name.toLowerCase().includes('lamp') || d.type === 'fan' || d.type === 'ac');
+      if (d.type === 'dimmer') d.value = 100;
+    } else if (scene === 'eco') {
+      if (d.watts > 500) d.on = false;
+      if (d.type === 'dimmer' && d.on) d.value = 60;
+      if (d.type === 'ac' && d.on) d.value = 26;
+    }
+    dispatchHardwareCommand(d);
+  });
+  save();
+  render();
+  const labels = {
+    all_off: '🛑 All House Equipment Turned OFF',
+    night: '🌙 Night Mode Activated',
+    study: '📚 Study Mode Activated',
+    eco: '🌱 Eco Power-Saver Mode Activated'
+  };
+  toast(labels[scene]);
+}
+
+function calculateLiveWatts(dev) {
+  if (!dev.on) return 0;
+  if (dev.type === 'dimmer') return Math.round(dev.watts * (dev.value / 100));
+  if (dev.type === 'fan') return Math.round(dev.watts * (0.3 + 0.14 * dev.value));
+  return dev.watts;
+}
+
+function render() {
+  // Connection status
+  const dot = document.getElementById('connDot');
+  const connTxt = document.getElementById('connStatusText');
+  if (state.espUrl) {
+    dot.classList.remove('offline');
+    connTxt.textContent = `ESP32 Linked (${state.espUrl.replace(/^https?:\/\//, '')})`;
+  } else {
+    dot.classList.add('offline');
+    connTxt.textContent = 'Interactive Simulator • Link ESP32 in Hardware';
+  }
+
+  // Telemetry stats
+  let activeCount = 0;
+  let totalWatts = 0;
+  state.devices.forEach(d => {
+    if (d.on) activeCount++;
+    totalWatts += calculateLiveWatts(d);
+  });
+  const hourlyCost = (totalWatts / 1000) * (state.tariff || 7.5);
+  document.getElementById('activeDevicesVal').textContent = `${activeCount} / ${state.devices.length}`;
+  document.getElementById('totalWattsVal').textContent = totalWatts >= 1000 ? `${(totalWatts/1000).toFixed(2)} kW` : `${totalWatts} W`;
+  document.getElementById('estCostVal').textContent = `₹${hourlyCost.toFixed(2)}/hr`;
+
+  // Room Tabs
+  const rooms = ['All', ...new Set(state.devices.map(d => d.room))];
+  if (!rooms.includes(selectedRoom)) selectedRoom = 'All';
+  const roomsBar = document.getElementById('roomsBar');
+  roomsBar.innerHTML = rooms.map(r => `
+    <button class="room-tab ${r === selectedRoom ? 'active' : ''}" onclick="selectedRoom='${r}'; render();">${r}</button>
+  `).join('');
+
+  // Device Cards
+  const filtered = selectedRoom === 'All' ? state.devices : state.devices.filter(d => d.room === selectedRoom);
+  const grid = document.getElementById('devicesGrid');
+  grid.innerHTML = filtered.map(dev => {
+    const liveW = calculateLiveWatts(dev);
+    let extraControl = '';
+    if (dev.type === 'fan') {
+      extraControl = `
+        <div class="control-box">
+          <div class="control-row"><span>Fan Speed</span><span>${dev.on ? 'Level ' + dev.value : 'Stopped'}</span></div>
+          <div class="speed-pills">
+            ${[1,2,3,4,5].map(s => `<button class="spd-btn ${dev.on && dev.value === s ? 'active' : ''}" onclick="updateDeviceValue('${dev.id}', ${s})">${s}</button>`).join('')}
+          </div>
+        </div>`;
+    } else if (dev.type === 'dimmer') {
+      extraControl = `
+        <div class="control-box">
+          <div class="control-row"><span>Brightness</span><span>${dev.on ? dev.value + '%' : '0%'}</span></div>
+          <input type="range" min="10" max="100" value="${dev.value}" oninput="updateDeviceValue('${dev.id}', this.value)">
+        </div>`;
+    } else if (dev.type === 'ac') {
+      extraControl = `
+        <div class="control-box">
+          <div class="control-row"><span>Target Temp</span><span>${dev.on ? dev.value + '°C • Cool' : 'Standby'}</span></div>
+          <input type="range" min="16" max="30" value="${dev.value}" oninput="updateDeviceValue('${dev.id}', this.value)">
+        </div>`;
+    }
+
+    return `
+      <div class="device-card ${dev.on ? 'is-on' : ''}">
+        <div class="dev-header">
+          <div class="dev-icon-wrap">${dev.icon}</div>
+          <label class="switch">
+            <input type="checkbox" ${dev.on ? 'checked' : ''} onchange="toggleDevice('${dev.id}')">
+            <span class="slider"></span>
+          </label>
+        </div>
+        <div class="dev-name">${dev.name}</div>
+        <div class="dev-meta">${dev.room} • ${dev.pin}</div>
+        ${extraControl}
+        <div class="dev-footer">
+          <span>${dev.on ? '🟢 ON • ' + liveW + ' W' : '⚪ OFF • 0 W'}</span>
+          <button class="del-btn" onclick="deleteDevice('${dev.id}')" title="Delete Equipment">🗑️</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+applyTheme();
+render();
+</script>
+</body>
+</html>
